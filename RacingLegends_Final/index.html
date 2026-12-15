@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <link rel="icon" type="image/png" href="assets/images/CarGameIcon.png" />
+  <title>Racing Legends — Playable HTML5 Edition</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-layout">
+    <!-- Left Desktop Info Panel -->
+    <aside class="side-panel">
+      <h3>RACING LEGENDS</h3>
+      <div class="side-kv">
+        <div class="stat-pill"><span>Equipped Car</span><strong id="sideCarName">Emerald Flash</strong></div>
+        <div class="stat-pill"><span>Active Road</span><strong id="sideRoadName">CLASSIC HIGHWAY</strong></div>
+        <div class="stat-pill"><span>Best Distance</span><strong id="sideHighKm">0.00 KM</strong></div>
+        <div class="stat-pill"><span>Wallet</span><strong id="sideCoins">2000</strong></div>
+      </div>
+      <h3>CONTROLS</h3>
+      <div class="side-kv">
+        <div class="side-row"><span>Steer Left / Right</span><span class="kbd">A / D &nbsp;or&nbsp; &larr; / &rarr;</span></div>
+        <div class="side-row"><span>Activate Fly Over</span><span class="kbd">Space / F</span></div>
+        <div class="side-row"><span>Honk Horn</span><span class="kbd">H</span></div>
+        <div class="side-row"><span>Pause / Resume</span><span class="kbd">P / Esc</span></div>
+      </div>
+      <div style="font-size:12px;color:#93abce;line-height:1.45;">
+        Built from Unity project assets: Highway track (Road.png), FlyOver power-up, 11 enemy traffic vehicles, ChangaOne &amp; Salsa fonts, and all 5 audio tracks.
+      </div>
+    </aside>
+
+    <!-- Main 9:16 Game Viewport -->
+    <main class="game-shell" id="gameShell">
+      <canvas id="gameCanvas" width="540" height="960"></canvas>
+      <div class="toast-banner" id="toastBanner"></div>
+
+      <!-- SPLASH SCREEN -->
+      <section class="screen active" id="splashScreen" title="Click to skip splash">
+        <img class="splash-logo" src="assets/images/logo (1).png" alt="Racing Legends" />
+        <div class="splash-bar-wrap"><div class="splash-bar-fill" id="splashBar"></div></div>
+        <div class="splash-sub" id="splashStatus">LOADING ASSETS...</div>
+      </section>
+
+      <!-- MAIN MENU SCREEN -->
+      <section class="screen" id="menuScreen">
+        <div class="menu-topbar">
+          <div class="pill-stat" title="Total Coins">
+            <canvas class="sprite-crop" data-sprite="btn_blue"></canvas>
+            <div class="pill-stat-inner">
+              <img src="assets/images/dollar.png" alt="Coins" />
+              <span id="menuCoinText">2000</span>
+            </div>
+          </div>
+
+          <div class="pill-stat" title="Best Distance">
+            <canvas class="sprite-crop" data-sprite="btn_grey"></canvas>
+            <div class="pill-stat-inner">
+              <img src="assets/images/racing-flag.png" alt="Best" />
+              <span id="menuHighKmText">0.00 KM</span>
+            </div>
+          </div>
+
+          <button class="sprite-btn icon-sq-btn" id="menuGearBtn" aria-label="Settings">
+            <canvas class="sprite-crop" data-sprite="settings_icon"></canvas>
+          </button>
+        </div>
+
+        <div class="menu-logo-wrap">
+          <img src="assets/images/logo (1).png" alt="Racing Legends Logo" />
+        </div>
+
+        <div class="menu-buttons">
+          <button class="sprite-btn menu-play-only-btn" id="menuPlayBtn" aria-label="Play">
+            <img class="btn-art" src="assets/images/racing_legends_play_button.png" alt="Play" />
+          </button>
+        </div>
+      </section>
+
+      <!-- GAMEPLAY HUD -->
+      <section class="screen" id="hudScreen">
+        <div class="hud-top-wrap">
+          <div class="hud-topbar">
+            <div class="hud-metric">
+              <img src="assets/images/dollar.png" alt="Coins" />
+              <span id="hudCoinText">2000</span>
+            </div>
+            <div class="hud-metric" style="justify-content:center;">
+              <img src="assets/images/racing-flag.png" alt="KM" />
+              <span id="hudKmText">0.00 KM</span>
+            </div>
+            <button class="hud-pause-btn" id="hudPauseBtn">
+              <canvas class="sprite-crop" data-sprite="pause_btn"></canvas>
+              <span>PAUSE</span>
+            </button>
+          </div>
+
+          <div class="hud-sub-banner">
+            <span class="hud-road-tag" id="hudRoadLabel">CLASSIC HIGHWAY</span>
+            <span class="hud-road-tag" id="hudSpeedLabel">SPD 8.0</span>
+          </div>
+
+          <div class="hud-powers" id="hudPowers">
+            <div class="power-widget">
+              <button class="power-btn empty" id="flyOverBtn" title="Fly Over (Space / F)">
+                <canvas class="sprite-crop" data-sprite="flyover_btn"></canvas>
+                <span class="power-count" id="flyOverCount">0</span>
+              </button>
+              <div class="power-timer-wrap" id="flyOverTimerWrap">
+                <div class="power-timer-bar"><div class="power-timer-fill" id="flyOverTimerFill"></div></div>
+                <span class="power-timer-txt" id="flyOverTimerTxt">5</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="tap-start-overlay" id="tapToStartOverlay">
+          <div class="tap-start-text">Tap to Start !</div>
+          <div class="tap-start-sub">Tap Left / Right or A / D to Switch Lanes</div>
+        </div>
+
+        <div class="touch-steer-zones" id="touchSteerZones">
+          <div class="steer-zone" id="steerLeftZone"><span class="steer-hint">&lsaquo; LEFT</span></div>
+          <div class="steer-zone" id="steerRightZone"><span class="steer-hint">RIGHT &rsaquo;</span></div>
+        </div>
+      </section>
+
+      <!-- PAUSED MODAL -->
+      <div class="modal-backdrop" id="pauseModal">
+        <div class="modal-box gold-frame">
+          <div class="modal-header">
+            <h2 class="modal-title" style="color:var(--gold);">PAUSED</h2>
+          </div>
+          <div class="toggle-list">
+            <div class="toggle-row">
+              <div class="toggle-left">
+                <img id="pauseSoundIcon" src="assets/images/audio-speaker-on.png" alt="Sound" />
+                <span>Sound</span>
+              </div>
+              <button class="sprite-btn toggle-pill-btn" id="pauseSoundBtn">
+                <canvas class="sprite-crop" id="pauseSoundCanvas" data-sprite="btn_green"></canvas>
+                <span class="btn-label" id="pauseSoundLabel">ON</span>
+              </button>
+            </div>
+            <div class="toggle-row">
+              <div class="toggle-left">
+                <img id="pauseMusicIcon" src="assets/images/MusicOn.png" alt="Music" />
+                <span>Music</span>
+              </div>
+              <button class="sprite-btn toggle-pill-btn" id="pauseMusicBtn">
+                <canvas class="sprite-crop" id="pauseMusicCanvas" data-sprite="btn_green"></canvas>
+                <span class="btn-label" id="pauseMusicLabel">ON</span>
+              </button>
+            </div>
+          </div>
+          <div class="modal-actions vertical">
+            <button class="sprite-btn" id="resumeGameBtn">
+              <canvas class="sprite-crop" data-sprite="btn_green"></canvas>
+              <span class="btn-label">RESUME</span>
+            </button>
+            <button class="sprite-btn" id="pauseMenuBtn">
+              <canvas class="sprite-crop" data-sprite="btn_red"></canvas>
+              <span class="btn-label">MAIN MENU</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- GAME OVER MODAL -->
+      <div class="modal-backdrop" id="gameOverModal">
+        <div class="modal-box gold-frame">
+          <div class="modal-header">
+            <h2 class="modal-title" style="color:#ff3b2f;font-size:32px;">GAME OVER !</h2>
+          </div>
+          <div class="gameover-stats">
+            <div class="go-row"><span>TOTAL KM :</span><span class="go-val" id="goTotalKm">0.00 KM</span></div>
+            <div class="go-row"><span>HIGH KM :</span><span class="go-val" id="goHighKm">0.00 KM</span></div>
+            <div class="go-row"><span>COINS EARNED :</span><span class="go-val" id="goCoinsEarned">+0</span></div>
+            <div class="go-row"><span>CARS PASSED :</span><span class="go-val" id="goCarsPassed">0</span></div>
+          </div>
+          <div class="modal-actions vertical">
+            <button class="sprite-btn" id="restartGameBtn">
+              <canvas class="sprite-crop" data-sprite="btn_green"></canvas>
+              <span class="btn-label">RESTART</span>
+            </button>
+            <button class="sprite-btn" id="gameOverMenuBtn">
+              <canvas class="sprite-crop" data-sprite="btn_red"></canvas>
+              <span class="btn-label">MAIN MENU</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- SETTINGS MODAL -->
+      <div class="modal-backdrop" id="settingsModal">
+        <div class="modal-box">
+          <div class="modal-header">
+            <h2 class="modal-title">SETTINGS</h2>
+            <button class="sprite-btn modal-close" id="settingsCloseBtn" aria-label="Close">
+              <canvas class="sprite-crop" data-sprite="close_btn"></canvas>
+            </button>
+          </div>
+
+          <div class="toggle-list">
+            <div class="toggle-row">
+              <div class="toggle-left">
+                <img id="setSoundIcon" src="assets/images/audio-speaker-on.png" alt="Sound" />
+                <span>Sound FX</span>
+              </div>
+              <button class="sprite-btn toggle-pill-btn" id="setSoundBtn">
+                <canvas class="sprite-crop" id="setSoundCanvas" data-sprite="btn_green"></canvas>
+                <span class="btn-label" id="setSoundLabel">ON</span>
+              </button>
+            </div>
+            <div class="toggle-row">
+              <div class="toggle-left">
+                <img id="setMusicIcon" src="assets/images/MusicOn.png" alt="Music" />
+                <span>Music</span>
+              </div>
+              <button class="sprite-btn toggle-pill-btn" id="setMusicBtn">
+                <canvas class="sprite-crop" id="setMusicCanvas" data-sprite="btn_green"></canvas>
+                <span class="btn-label" id="setMusicLabel">ON</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="settings-grid">
+            <button class="settings-link-btn" id="openLicenseBtn">
+              <img src="assets/images/icons/ic_licence_credit.png" alt="" />
+              <span>License &amp; Credits</span>
+            </button>
+            <button class="settings-link-btn" id="shareGameBtn">
+              <img src="assets/images/icons/share.png" alt="" />
+              <span>Share Game</span>
+            </button>
+            <button class="settings-link-btn orange" id="rateGameBtn">
+              <img src="assets/images/icons/star.png" alt="" />
+              <span>Rate Game</span>
+            </button>
+            <button class="settings-link-btn" style="background:linear-gradient(180deg,#b72626,#7d1111);" id="resetSaveBtn">
+              <img src="assets/images/icons/icons8-restore-96.png" alt="" />
+              <span>Reset Save</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- LICENSE & CREDITS MODAL -->
+      <div class="modal-backdrop" id="licenseModal">
+        <div class="modal-box">
+          <div class="modal-header">
+            <h2 class="modal-title" style="font-size:23px;">LICENSE &amp; CREDITS</h2>
+            <button class="sprite-btn modal-close" id="licenseCloseBtn" aria-label="Close">
+              <canvas class="sprite-crop" data-sprite="close_btn"></canvas>
+            </button>
+          </div>
+          <div class="license-body">
+            <h4>Racing Legends — Unity Project Asset Showcase</h4>
+            <p>All car sprites, Highway track, UI panels, fonts (ChangaOne, Salsa, LiberationSans), FlyOver power-up, and audio tracks are bundled inside the local assets folder.</p>
+            <h4>TextMesh Pro (Free)</h4>
+            <p>Typography styling inspired by TextMesh Pro asset configuration.</p>
+            <h4>Glide / Gson / unity-webview</h4>
+            <p>Apache License 2.0 &amp; zlib License notices preserved from the project license credits.</p>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>
